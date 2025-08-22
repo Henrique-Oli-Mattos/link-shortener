@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encurtador de Links</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Encurtador de Links</h1>
+        
+        <input type="text" id="originalLink" placeholder="Cole a URL aqui">
+        <button id="shortenBtn">Encurtar</button>
+        
+        <div class="result">
+            <label>Link encurtado:</label>
+            <div class="short-link-container">
+                <input type="text" id="shortLink" readonly>
+                <button id="copyBtn">Copiar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById("shortenBtn");
+        const originalLinkInput = document.getElementById("originalLink");
+        const shortLinkInput = document.getElementById("shortLink");
+        const copyBtn = document.getElementById("copyBtn");
+
+        function isValidURL(str) {
+            try {
+                new URL(str);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        btn.addEventListener("click", async () => {
+            const originalLink = originalLinkInput.value.trim();
+            if (!originalLink) return alert("Digite uma URL!");
+            if (!isValidURL(originalLink)) return alert("Digite uma URL válida!");
+
+            try {
+                const response = await fetch("http://localhost:8080/v1/encurtador/create", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ originalLink })
+                });
+
+                if (!response.ok) throw new Error("Erro ao encurtar link");
+
+                const data = await response.json();
+                shortLinkInput.value = `http://localhost:8080/v1/encurtador/${data.shortenLink}`;
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        copyBtn.addEventListener("click", () => {
+            if (!shortLinkInput.value) return;
+            shortLinkInput.select();
+            shortLinkInput.setSelectionRange(0, 99999);
+            document.execCommand("copy");
+        });
+    </script>
+</body>
+</html>
